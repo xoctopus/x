@@ -1,9 +1,14 @@
 
 <a name="HEAD"></a>
-## [HEAD](https://github.com/xoctopus/x/compare/v0.5.9...HEAD) (2026-10-29)
+## [HEAD](https://github.com/xoctopus/x/compare/v0.6.0...HEAD) (0001-01-01)
+
+
+<a name="v0.6.0"></a>
+## [v0.6.0](https://github.com/xoctopus/x/compare/v0.5.9...v0.6.0) (2026-10-29)
 
 ### Chore
 
+* update CHANGELOG
 * bump go to 1.27.3 and enable modernize linter
 
 ### BREAKING CHANGE

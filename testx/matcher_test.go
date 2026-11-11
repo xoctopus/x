@@ -98,7 +98,7 @@ func TestMatchers(t *testing.T) {
 		Expect(t, err, Not(IsCodeError(MockCodeErr(1))))
 		Expect(t, err, IsCodeError(MockCodeErr(0)))
 		Expect(t, err, AsError(new(codex.New(MockCodeErr(0)))))
-		Expect(t, err, AsErrorType[codex.Error[MockCodeErr]]())
-		Expect(t, nil, Not(AsErrorType[codex.Error[MockCodeErr]]()))
+		Expect(t, err, AsErrorType[codex.Error]())
+		Expect(t, nil, Not(AsErrorType[codex.Error]()))
 	})
 }

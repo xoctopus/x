@@ -30,6 +30,26 @@ func (OrderError) CodeValues() []any {
 	return []any{ORDER_ERROR__NOT_FOUND, ORDER_ERROR__CLOSED}
 }
 
+func (e OrderError) CodeIdentifier() string {
+	switch e {
+	case ORDER_ERROR__NOT_FOUND:
+		return "ORDER__NOT_FOUND"
+	case ORDER_ERROR__CLOSED:
+		return "ORDER__CLOSED"
+	default:
+		return "ORDER__UNDEFINED"
+	}
+}
+
+func (e OrderError) CodeHint() string {
+	switch e {
+	case ORDER_ERROR__NOT_FOUND:
+		return "the order does not exist"
+	default:
+		return ""
+	}
+}
+
 // StatusCode is a capability defined for consumers, codex is unaware of it.
 func (e OrderError) StatusCode() int {
 	switch e {
@@ -68,4 +88,34 @@ func Example() {
 	// true
 	// order not found
 	// 404
+}
+
+func Example_parts() {
+	cause := errors.New("sql: no rows")
+	err := codex.Wrapf(ORDER_ERROR__NOT_FOUND, cause, "order %d not found", 1024)
+
+	var e codex.Error
+	errors.As(err, &e)
+
+	// code: which error it is, the same for every occurrence
+	var id codex.HasIdentifierCode
+	var hint codex.HasHintCode
+	if e.As(&id) && e.As(&hint) {
+		fmt.Printf("code:   %d %s %q\n", e.Code(), id.CodeIdentifier(), hint.CodeHint())
+	}
+
+	// detail: the explanation of this occurrence, may be presented to callers
+	fmt.Printf("detail: %s\n", e.Detail())
+
+	// cause: the internal reason, for logging only
+	fmt.Printf("cause:  %v\n", e.Unwrap())
+
+	// Error: all of the above, for logging
+	fmt.Printf("log:    %v\n", err)
+
+	// Output:
+	// code:   1 ORDER__NOT_FOUND "the order does not exist"
+	// detail: order 1024 not found
+	// cause:  sql: no rows
+	// log:    order not found. order 1024 not found. [cause: sql: no rows]
 }
