@@ -1,6 +1,15 @@
 
 <a name="HEAD"></a>
-## [HEAD](https://github.com/xoctopus/x/compare/v0.6.0...HEAD) (0001-01-01)
+## [HEAD](https://github.com/xoctopus/x/compare/v0.6.1...HEAD) (0001-01-01)
+
+
+<a name="v0.6.1"></a>
+## [v0.6.1](https://github.com/xoctopus/x/compare/v0.6.0...v0.6.1) (2026-11-11)
+
+### BREAKING CHANGE
+
+
+Error is no longer generic; Code() returns int64 instead of the typed code, CodeValue() returns the typed code instead of any, and Valuer is removed
 
 
 <a name="v0.6.0"></a>
