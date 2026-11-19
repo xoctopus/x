@@ -1,6 +1,14 @@
 
 <a name="HEAD"></a>
-## [HEAD](https://github.com/xoctopus/x/compare/v0.6.1...HEAD) (0001-01-01)
+## [HEAD](https://github.com/xoctopus/x/compare/v0.6.2...HEAD) (0001-01-01)
+
+
+<a name="v0.6.2"></a>
+## [v0.6.2](https://github.com/xoctopus/x/compare/v0.6.1...v0.6.2) (2026-11-13)
+
+### Feat
+
+* **logx:** merge standalone logx into x/logx
 
 
 <a name="v0.6.1"></a>
