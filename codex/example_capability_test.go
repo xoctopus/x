@@ -7,17 +7,17 @@ import (
 	"github.com/xoctopus/x/codex"
 )
 
-// OrderError and StatusDescriber are defined in the package example.
+// OrderError is defined in the package example.
 
 func ExampleError_As() {
 	err := codex.Wrap(ORDER_ERROR__CLOSED, errors.New("sql: no rows"))
 
 	// walk the chain node by node, viewing each node as its code
 	if e, ok := err.(codex.Error); ok {
-		fmt.Println(e.Code())
-		var d StatusDescriber
+		fmt.Println(e.CodeValue())
+		var d codex.HasStatusCode
 		if e.As(&d) {
-			fmt.Println(d.StatusCode())
+			fmt.Println(d.CodeStatus())
 		}
 	}
 

@@ -18,7 +18,7 @@ func ExampleError() {
 	fmt.Printf("cause by unwrapping: %v\n", errors.Unwrap(e1))
 	e2 := Wrapf(ECODE__REASON2, errors.New("cause2"), "user message: %s", "any")
 	fmt.Println(e2.Error())
-	fmt.Printf("detail: %s\n", e2.(Error).Detail())
+	fmt.Printf("detail: %s\n", e2.(Error).CodeDetail())
 
 	fmt.Printf("expecting true errors.Is(e0, e1): %v\n", errors.Is(e0, e1))
 	fmt.Printf("expecting false errors.Is(e1, e2): %v\n", errors.Is(e1, e2))
@@ -43,8 +43,8 @@ func TestNew(t *testing.T) {
 			t.Then("starts with code message", bdd.Equal(e.Error(), "[region:2] reason1"))
 		})
 		t.When("access", func(t bdd.T) {
-			t.Then("code as int64", bdd.Equal(e.Code(), int64(2)))
-			t.Then("no detail", bdd.Equal(e.Detail(), ""))
+			t.Then("code as int64", bdd.Equal(e.CodeValue(), int64(2)))
+			t.Then("no detail", bdd.Equal(e.CodeDetail(), ""))
 			t.Then("no cause", bdd.BeNil(e.Unwrap()))
 		})
 	})
@@ -59,7 +59,7 @@ func TestNew(t *testing.T) {
 	bdd.From(t).Given("unsigned code", func(t bdd.T) {
 		e := New(ECode4(9)).(Error)
 		t.When("access", func(t bdd.T) {
-			t.Then("code as int64", bdd.Equal(e.Code(), int64(9)))
+			t.Then("code as int64", bdd.Equal(e.CodeValue(), int64(9)))
 		})
 	})
 }
@@ -71,7 +71,7 @@ func TestErrorf(t *testing.T) {
 			t.Then("detail appended", bdd.Equal(e.Error(), "[region:2] reason1. user 1 not found"))
 		})
 		t.When("access", func(t bdd.T) {
-			t.Then("detail formatted", bdd.Equal(e.Detail(), "user 1 not found"))
+			t.Then("detail formatted", bdd.Equal(e.CodeDetail(), "user 1 not found"))
 			t.Then("no cause", bdd.BeNil(e.Unwrap()))
 		})
 	})
@@ -82,7 +82,7 @@ func TestErrorf(t *testing.T) {
 			t.Then("same as New", bdd.Equal(e.Error(), "[region:2] reason1"))
 		})
 		t.When("access", func(t bdd.T) {
-			t.Then("no detail", bdd.Equal(e.Detail(), ""))
+			t.Then("no detail", bdd.Equal(e.CodeDetail(), ""))
 		})
 	})
 }
@@ -95,7 +95,7 @@ func TestWrap(t *testing.T) {
 			t.Then("cause appended", bdd.Equal(e.Error(), "[region:2] reason1. [cause: sql: no rows]"))
 		})
 		t.When("access", func(t bdd.T) {
-			t.Then("cause excluded from detail", bdd.Equal(e.Detail(), ""))
+			t.Then("cause excluded from detail", bdd.Equal(e.CodeDetail(), ""))
 			t.Then("unwraps cause", bdd.Equal(e.Unwrap(), cause))
 		})
 	})
@@ -116,7 +116,7 @@ func TestWrapf(t *testing.T) {
 				bdd.Equal(e.Error(), "[region:3] reason2. user 1 at db. [cause: sql: no rows]"))
 		})
 		t.When("access", func(t bdd.T) {
-			t.Then("cause excluded from detail", bdd.Equal(e.Detail(), "user 1 at db"))
+			t.Then("cause excluded from detail", bdd.Equal(e.CodeDetail(), "user 1 at db"))
 			t.Then("unwraps cause", bdd.Equal(e.Unwrap(), cause))
 		})
 	})
@@ -161,12 +161,12 @@ func TestAs(t *testing.T) {
 		t.When("same type", func(t bdd.T) {
 			e, ok := As[ECode](err)
 			t.Then("found", bdd.BeTrue(ok))
-			t.Then("code", bdd.Equal(e.Code(), int64(2)))
+			t.Then("code", bdd.Equal(e.CodeValue(), int64(2)))
 		})
 		t.When("inner type", func(t bdd.T) {
 			e, ok := As[ECode4](err)
 			t.Then("found", bdd.BeTrue(ok))
-			t.Then("code", bdd.Equal(e.Code(), int64(9)))
+			t.Then("code", bdd.Equal(e.CodeValue(), int64(9)))
 		})
 		t.When("other type", func(t bdd.T) {
 			e, ok := As[ECode2](err)
@@ -198,7 +198,7 @@ func TestCodableError(t *testing.T) {
 		t.When("assert", func(t bdd.T) {
 			ce, ok := err.(CodableError[ECode])
 			t.Then("asserted", bdd.BeTrue(ok))
-			t.Then("typed code", bdd.Equal(ce.CodeValue(), ECODE__REASON1))
+			t.Then("typed code", bdd.Equal(ce.Code(), ECODE__REASON1))
 		})
 		t.When("assert other type", func(t bdd.T) {
 			_, ok := err.(CodableError[ECode2])
@@ -211,7 +211,7 @@ func TestCodableError(t *testing.T) {
 		t.When("look up in chain", func(t bdd.T) {
 			var ce CodableError[ECode]
 			t.Then("found", bdd.BeTrue(errors.As(err, &ce)))
-			t.Then("typed code", bdd.Equal(ce.CodeValue(), ECODE__REASON2))
+			t.Then("typed code", bdd.Equal(ce.Code(), ECODE__REASON2))
 		})
 		t.When("AsCode", func(t bdd.T) {
 			_, ok := AsCode[ECode](err)
@@ -253,7 +253,7 @@ func TestError_As(t *testing.T) {
 		t.When("errors.AsType with Error", func(t bdd.T) {
 			e, ok := errors.AsType[Error](inner)
 			t.Then("served by node itself before As", bdd.BeTrue(ok))
-			t.Then("node code", bdd.Equal(e.Code(), int64(2)))
+			t.Then("node code", bdd.Equal(e.CodeValue(), int64(2)))
 		})
 	})
 }
@@ -265,6 +265,34 @@ func TestError_Is(t *testing.T) {
 			t.Then("other code", bdd.BeFalse(errors.Is(New(ECODE__REASON1), New(ECODE__REASON2))))
 			t.Then("same value of other type", bdd.BeFalse(errors.Is(New(ECode3(2)), New(ECODE__REASON1))))
 			t.Then("not codex error", bdd.BeFalse(New(ECODE__REASON1).(Error).Is(errors.New("any"))))
+		})
+	})
+}
+
+func TestCapabilityAccessors(t *testing.T) {
+	bdd.From(t).Given("code with key, title and status", func(t bdd.T) {
+		e := New(ORDER_ERROR__NOT_FOUND).(Error)
+		t.When("read", func(t bdd.T) {
+			t.Then("key", bdd.Equal(e.CodeKey(), "ORDER__NOT_FOUND"))
+			t.Then("title", bdd.Equal(e.CodeTitle(), "the order does not exist"))
+			t.Then("status", bdd.Equal(e.CodeStatus(), 404))
+		})
+	})
+
+	bdd.From(t).Given("code without capabilities", func(t bdd.T) {
+		e := New(ECode3(2)).(Error)
+		t.When("read", func(t bdd.T) {
+			t.Then("empty key", bdd.Equal(e.CodeKey(), ""))
+			t.Then("empty title", bdd.Equal(e.CodeTitle(), ""))
+			t.Then("zero status", bdd.Equal(e.CodeStatus(), 0))
+		})
+	})
+
+	bdd.From(t).Given("cause containing format verbs", func(t bdd.T) {
+		e := Wrapf(ECODE__REASON1, errors.New("100% failed %s"), "detail %d", 1).(Error)
+		t.When("format", func(t bdd.T) {
+			t.Then("cause kept verbatim", bdd.Equal(e.Error(), "[region:2] reason1. detail 1. [cause: 100% failed %s]"))
+			t.Then("detail excludes cause", bdd.Equal(e.CodeDetail(), "detail 1"))
 		})
 	})
 }

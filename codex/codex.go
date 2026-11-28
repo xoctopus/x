@@ -7,14 +7,6 @@ type Code interface {
 	~int | ~int8 | ~int16 | ~int32 | ~uint8 | ~uint16 | ~uint32
 }
 
-// ErrorMessage is implemented by code types that describe themselves.
-//
-// Deprecated: use HasMessageCode instead.
-type ErrorMessage interface {
-	// Message returns the error description string for the code.
-	Message() string
-}
-
 // HasMessageCode is implemented by code types that describe themselves. When the
 // carried code implements it, the error message starts with Message instead of
 // the default `Type[value]` form.
@@ -23,18 +15,26 @@ type HasMessageCode interface {
 	Message() string
 }
 
-// HasIdentifierCode is implemented by code types that identify themselves
-// uniquely, such as `<domain>__<NAME>`.
-type HasIdentifierCode interface {
-	// CodeIdentifier returns the unique identifier of the code.
-	CodeIdentifier() string
+// HasKeyCode is implemented by code types that identify themselves uniquely,
+// such as `<DOMAIN>::<NAME>`.
+type HasKeyCode interface {
+	// CodeKey returns the unique key of the code.
+	CodeKey() string
 }
 
-// HasHintCode is implemented by code types that provide a short hint for
-// presentation. The hint is the same for every occurrence of the code.
-type HasHintCode interface {
-	// CodeHint returns the hint of the code, or empty if it has none.
-	CodeHint() string
+// HasTitleCode is implemented by code types that provide a short title for
+// presentation. The title is the same for every occurrence of the code.
+type HasTitleCode interface {
+	// CodeTitle returns the title of the code, or empty if it has none.
+	CodeTitle() string
+}
+
+// HasStatusCode is implemented by code types associated with a status code,
+// such as the status of a transport. codex does not interpret it.
+type HasStatusCode interface {
+	// CodeStatus returns the status code associated with the code, or 0 if it
+	// has none.
+	CodeStatus() int
 }
 
 // CanBeCode is implemented by code types that can list all of their values,

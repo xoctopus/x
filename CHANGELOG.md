@@ -1,6 +1,14 @@
 
 <a name="HEAD"></a>
-## [HEAD](https://github.com/xoctopus/x/compare/v0.6.2...HEAD) (0001-01-01)
+## [HEAD](https://github.com/xoctopus/x/compare/v0.6.3...HEAD) (0001-01-01)
+
+
+<a name="v0.6.3"></a>
+## [v0.6.3](https://github.com/xoctopus/x/compare/v0.6.2...v0.6.3) (2026-11-19)
+
+### Feat
+
+* **sfid:** merge standalone sfid into x/sfid
 
 
 <a name="v0.6.2"></a>

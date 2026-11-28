@@ -30,7 +30,7 @@ func (OrderError) CodeValues() []any {
 	return []any{ORDER_ERROR__NOT_FOUND, ORDER_ERROR__CLOSED}
 }
 
-func (e OrderError) CodeIdentifier() string {
+func (e OrderError) CodeKey() string {
 	switch e {
 	case ORDER_ERROR__NOT_FOUND:
 		return "ORDER__NOT_FOUND"
@@ -41,7 +41,7 @@ func (e OrderError) CodeIdentifier() string {
 	}
 }
 
-func (e OrderError) CodeHint() string {
+func (e OrderError) CodeTitle() string {
 	switch e {
 	case ORDER_ERROR__NOT_FOUND:
 		return "the order does not exist"
@@ -50,8 +50,7 @@ func (e OrderError) CodeHint() string {
 	}
 }
 
-// StatusCode is a capability defined for consumers, codex is unaware of it.
-func (e OrderError) StatusCode() int {
+func (e OrderError) CodeStatus() int {
 	switch e {
 	case ORDER_ERROR__NOT_FOUND:
 		return 404
@@ -60,11 +59,6 @@ func (e OrderError) StatusCode() int {
 	default:
 		return 0
 	}
-}
-
-// StatusDescriber is defined by the consumer which needs the capability.
-type StatusDescriber interface {
-	StatusCode() int
 }
 
 func Example() {
@@ -78,9 +72,9 @@ func Example() {
 	fmt.Println(code.Message())
 
 	// the code type is unknown: view the error as its code
-	var d StatusDescriber
+	var d codex.HasStatusCode
 	if errors.As(err, &d) {
-		fmt.Println(d.StatusCode())
+		fmt.Println(d.CodeStatus())
 	}
 
 	// Output:
@@ -98,14 +92,10 @@ func Example_parts() {
 	errors.As(err, &e)
 
 	// code: which error it is, the same for every occurrence
-	var id codex.HasIdentifierCode
-	var hint codex.HasHintCode
-	if e.As(&id) && e.As(&hint) {
-		fmt.Printf("code:   %d %s %q\n", e.Code(), id.CodeIdentifier(), hint.CodeHint())
-	}
+	fmt.Printf("code:   %d %s %q %d\n", e.CodeValue(), e.CodeKey(), e.CodeTitle(), e.CodeStatus())
 
 	// detail: the explanation of this occurrence, may be presented to callers
-	fmt.Printf("detail: %s\n", e.Detail())
+	fmt.Printf("detail: %s\n", e.CodeDetail())
 
 	// cause: the internal reason, for logging only
 	fmt.Printf("cause:  %v\n", e.Unwrap())
@@ -114,7 +104,7 @@ func Example_parts() {
 	fmt.Printf("log:    %v\n", err)
 
 	// Output:
-	// code:   1 ORDER__NOT_FOUND "the order does not exist"
+	// code:   1 ORDER__NOT_FOUND "the order does not exist" 404
 	// detail: order 1024 not found
 	// cause:  sql: no rows
 	// log:    order not found. order 1024 not found. [cause: sql: no rows]

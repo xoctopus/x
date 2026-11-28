@@ -12,12 +12,19 @@ import (
 type Error interface {
 	// Error formats as `code message[. detail][. [cause: cause]]`, for logging.
 	Error() string
-	// Code returns the carried code as int64.
-	Code() int64
-	// Detail returns the explanation of this occurrence, formatted from the
-	// format and args of Errorf or Wrapf. It is empty for New and Wrap. Detail
-	// may be presented to callers, so internal information belongs to the cause.
-	Detail() string
+	// CodeValue returns the carried code as int64.
+	CodeValue() int64
+	// CodeKey returns the unique key of the code (HasKeyCode), or empty.
+	CodeKey() string
+	// CodeTitle returns the title of the code (HasTitleCode), or empty.
+	CodeTitle() string
+	// CodeStatus returns the status code of the code (HasStatusCode), or 0.
+	CodeStatus() int
+	// CodeDetail returns the explanation of this occurrence, formatted from the
+	// format and args of Errorf or Wrapf. It is empty for New and Wrap. The
+	// detail may be presented to callers, so internal information belongs to the
+	// cause.
+	CodeDetail() string
 	// As views this node as its carried code: the code is assigned to target when
 	// the code type is assignable to the element type of target. Unlike errors.As,
 	// it never looks into the cause.
@@ -31,8 +38,8 @@ type Error interface {
 // CodableError is an error exposing its code as type C. Unlike As and AsCode,
 // it is not limited to errors created by this package.
 type CodableError[C Code] interface {
-	// CodeValue returns the carried code as its original type.
-	CodeValue() C
+	// Code returns the carried code as its original type.
+	Code() C
 }
 
 // New returns an error carrying code e.
@@ -52,7 +59,7 @@ func Wrap[C Code](e C, cause error) error {
 	if cause == nil {
 		return nil
 	}
-	return &coderr[C]{code: e, cause: cause, args: []any{cause}}
+	return &coderr[C]{code: e, cause: cause}
 }
 
 // Wrapf is like Wrap, with a formatted detail appended to the code message.
@@ -60,7 +67,7 @@ func Wrapf[C Code](e C, cause error, format string, args ...any) error {
 	if cause == nil {
 		return nil
 	}
-	return &coderr[C]{code: e, cause: cause, msg: format, args: append(args, cause)}
+	return &coderr[C]{code: e, cause: cause, msg: format, args: args}
 }
 
 // IsCode reports whether any error in e's chain carries code.
@@ -93,7 +100,7 @@ func AsCode[C Code](e error) (C, bool) {
 type coderr[C Code] struct {
 	code  C
 	msg   string
-	args  []any // args of msg, followed by cause if any
+	args  []any // args of msg
 	cause error
 }
 
@@ -102,32 +109,49 @@ func (e *coderr[C]) Error() string {
 	if x, ok := any(e.code).(HasMessageCode); ok {
 		msg = x.Message()
 	}
-	if len(e.msg) > 0 {
-		msg += ". " + e.msg
+	if detail := e.CodeDetail(); detail != "" {
+		msg += ". " + detail
 	}
 	if e.cause != nil {
-		msg += ". [cause: %+v]"
+		msg += fmt.Sprintf(". [cause: %+v]", e.cause)
 	}
-	return fmt.Sprintf(msg, e.args...)
+	return msg
 }
 
-func (e *coderr[C]) Code() int64 {
-	return int64(e.code)
-}
-
-func (e *coderr[C]) CodeValue() C {
+func (e *coderr[C]) Code() C {
 	return e.code
 }
 
-func (e *coderr[C]) Detail() string {
+func (e *coderr[C]) CodeValue() int64 {
+	return int64(e.code)
+}
+
+func (e *coderr[C]) CodeTitle() string {
+	if x, ok := any(e.code).(HasTitleCode); ok {
+		return x.CodeTitle()
+	}
+	return ""
+}
+
+func (e *coderr[C]) CodeKey() string {
+	if x, ok := any(e.code).(HasKeyCode); ok {
+		return x.CodeKey()
+	}
+	return ""
+}
+
+func (e *coderr[C]) CodeStatus() int {
+	if x, ok := any(e.code).(HasStatusCode); ok {
+		return x.CodeStatus()
+	}
+	return 0
+}
+
+func (e *coderr[C]) CodeDetail() string {
 	if len(e.msg) == 0 {
 		return ""
 	}
-	args := e.args
-	if e.cause != nil {
-		args = args[:len(args)-1]
-	}
-	return fmt.Sprintf(e.msg, args...)
+	return fmt.Sprintf(e.msg, e.args...)
 }
 
 func (e *coderr[C]) As(target any) bool {

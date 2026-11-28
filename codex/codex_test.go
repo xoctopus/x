@@ -51,5 +51,5 @@ type StatusError interface {
 // CustomError exposes its code as CodableError without being created by codex.
 type CustomError struct{ code ECode }
 
-func (e CustomError) Error() string    { return "custom" }
-func (e CustomError) CodeValue() ECode { return e.code }
+func (e CustomError) Error() string { return "custom" }
+func (e CustomError) Code() ECode   { return e.code }
