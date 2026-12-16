@@ -1,6 +1,24 @@
 
 <a name="HEAD"></a>
-## [HEAD](https://github.com/xoctopus/x/compare/v0.6.3...HEAD) (0001-01-01)
+## [HEAD](https://github.com/xoctopus/x/compare/v0.6.4...HEAD) (0001-01-01)
+
+
+<a name="v0.6.4"></a>
+## [v0.6.4](https://github.com/xoctopus/x/compare/v0.6.3...v0.6.4) (2026-11-29)
+
+### BREAKING CHANGE
+
+
+- HasIdentifierCode (CodeIdentifier) is replaced by HasKeyCode (CodeKey).
+- HasHintCode (CodeHint) is replaced by HasTitleCode (CodeTitle).
+- New HasStatusCode (CodeStatus() int); codex does not interpret it.
+- Error: Code() int64 becomes CodeValue(); Detail() becomes CodeDetail();
+  CodeKey, CodeTitle and CodeStatus are added.
+- CodableError[C]: CodeValue() C becomes Code() C.
+
+Wrap and Wrapf no longer append the cause to args. Error() formats the
+detail and the cause separately, so a cause or detail containing format
+verbs (such as `%s`) is kept verbatim.
 
 
 <a name="v0.6.3"></a>
